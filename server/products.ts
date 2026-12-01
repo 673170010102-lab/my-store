@@ -3,6 +3,7 @@ import { Elysia, t } from "elysia";
 
 import { db } from "@/db";
 import { products } from "@/db/schema";
+import { error } from "console";
 
 // เลือกเฉพาะคอลัมน์ที่หน้าร้านใช้ ให้ JSON หน้าตาตรงกับ type Product ใน lib/types.ts
 const productColumns = {
@@ -17,18 +18,15 @@ const productColumns = {
 
 export const productRoutes = new Elysia({ prefix: "/products" })
 .get("/", () =>
-    db.select(productColumns).from(products).orderBy(products.id),
-)
+    db.select(productColumns).from(products).orderBy(products.id),)
 .get(
     "/:id",
     async ({ params, status }) => {
-      // TODO 1: query สินค้าที่ id ตรงกับ params.id
-      //         ใช้แบบเดียวกับ route "/" ด้านบน แต่เปลี่ยน .orderBy(...) เป็น .where(eq(products.id, params.id))
-      //         ผลที่ได้เป็น array เสมอ เขียนรับแบบนี้: const [product] = await db.select(...)...
+        const [product] = await
+        db.select(productColumns).from(products).where(eq(products.id, params.id));
 
-      // TODO 2: ถ้าไม่เจอ (product เป็น undefined) ให้ return status(404, { error: "ไม่พบสินค้า" })
-
-      // TODO 3: ถ้าเจอ return product
+        if (!product) return status(400, { error: "ไม่พบสินค้า" });
+        return product;
     },
     {
       // URL เป็นข้อความเสมอ Elysia แปลงเป็นตัวเลขให้ และตรวจว่าเป็นจำนวนเต็มที่อยู่ในช่วงของคอลัมน์ integer
