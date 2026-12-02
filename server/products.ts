@@ -18,14 +18,23 @@ const productColumns = {
 
 export const productRoutes = new Elysia({ prefix: "/products" })
 .get("/", () =>
-    db.select(productColumns).from(products).orderBy(products.id),)
+    db.select(productColumns).from(products).orderBy(products.id),) 
 .get(
     "/:id",
     async ({ params, status }) => {
-        const [product] = await
-        db.select(productColumns).from(products).where(eq(products.id, params.id));
 
+        // รับตัวแปรที่จำเป็น
+        // params.id
+
+        //1. ดึงข้อมูลสินค้า
+        const [product] = await
+        db.select(productColumns)
+        .from(products)
+        .where(eq(products.id, params.id));
+        //2. ได้ข้อมูลมาแล้ว นำมาเช็เงื่อนไขต่างๆ
         if (!product) return status(400, { error: "ไม่พบสินค้า" });
+
+        //3. ถ้าผ่านทุกเงื่อนไข return ข้อมูลสินค้า
         return product;
     },
     {
